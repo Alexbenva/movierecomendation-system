@@ -1,0 +1,23 @@
+# Exclude raw datasets (large files)
+TMDB_all_movies.csv
+essential_movies_dataset (1).csv
+
+# Exclude unused heavy backend models (no longer needed in optimized codebase)
+movie_recommender_backend/ml_model/artifacts/svd_model.pkl
+movie_recommender_backend/ml_model/artifacts/kmeans_model.pkl
+movie_recommender_backend/ml_model/artifacts/tfidf_vectorizer.pkl
+
+# Ignore node modules and packages
+node_modules/
+dist/
+build/
+.env
+
+# Python envs and caches
+venv/
+env/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/

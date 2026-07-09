@@ -1,0 +1,9 @@
+flask
+flask-cors
+requests
+pandas
+numpy
+joblib
+scikit-learn
+python-dotenv
+gunicorn
