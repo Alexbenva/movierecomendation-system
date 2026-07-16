@@ -8,7 +8,7 @@ import traceback
 # Import ML model and services
 from ml_model.recommend import MovieRecommender
 from services.movie_apis import MovieAPIService
-from config import Config
+from config import get_config
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -17,10 +17,19 @@ load_dotenv()
 # Flask App Initialization
 # ========================================
 app = Flask(__name__)
-app.config.from_object(Config)
+config_class = get_config()
+app.config.from_object(config_class)
+config_class.init_app(app)
 
 # Enable CORS (support for both local development and production origins)
-cors_origins = app.config.get('CORS_ORIGINS', ['http://localhost:3000', 'https://localhost:3000', 'http://127.0.0.1:3000'])
+cors_origins = app.config.get('CORS_ORIGINS', [])
+if not cors_origins or cors_origins == [''] or cors_origins == []:
+    cors_origins = ['http://localhost:3000', 'https://localhost:3000', 'http://127.0.0.1:3000', '*']
+
+# Ensure '*' is supported if list has '*'
+if '*' in cors_origins:
+    cors_origins = '*'
+
 CORS(app, resources={
     r"/api/*": {
         "origins": cors_origins,
@@ -39,50 +48,25 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # ========================================
-# Global Variables
+# Services Initialization
 # ========================================
-movie_recommender = None
-api_service = None
-startup_done = False
+artifacts_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ml_model', 'artifacts')
 
+logger.info("Initializing MovieRecommender...")
+try:
+    movie_recommender = MovieRecommender(artifacts_path=artifacts_path)
+    logger.info("MovieRecommender initialized successfully")
+except Exception as e:
+    logger.error(f"Failed to initialize MovieRecommender: {e}")
+    movie_recommender = None
 
-# ========================================
-# Initialization
-# ========================================
-def initialize_services():
-    """Initialize ML recommender and external APIs."""
-    global movie_recommender, api_service
-    try:
-        artifacts_path = os.path.join('ml_model', 'artifacts')
-        if not os.path.exists(artifacts_path):
-            logger.error(f"Artifacts path not found: {artifacts_path}")
-            return False
-
-        movie_recommender = MovieRecommender(artifacts_path=artifacts_path)
-        logger.info("Movie recommender initialized successfully")
-
-        api_service = MovieAPIService()
-        logger.info("External API service initialized successfully")
-
-        return True
-
-    except Exception as e:
-        logger.error(f"Failed to initialize services: {e}")
-        traceback.print_exc()
-        return False
-
-
-@app.before_request
-def startup():
-    """Initialize all services before first request."""
-    global startup_done
-    if not startup_done:
-        logger.info("Initializing backend services...")
-        if not initialize_services():
-            logger.error("Service initialization failed — limited functionality.")
-        else:
-            logger.info("All services initialized successfully!")
-        startup_done = True
+logger.info("Initializing MovieAPIService...")
+try:
+    api_service = MovieAPIService()
+    logger.info("MovieAPIService initialized successfully")
+except Exception as e:
+    logger.error(f"Failed to initialize MovieAPIService: {e}")
+    api_service = None
 
 
 # ========================================

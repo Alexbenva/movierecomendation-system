@@ -58,6 +58,54 @@ export default function MovieRecommender() {
     return typeof genres === "string" ? genres.split(" ") : genres;
   };
 
+  const renderPoster = (movieItem, isRec = false) => {
+    const hasPoster = movieItem && movieItem.poster && 
+                      movieItem.poster !== fallbackPoster && 
+                      !movieItem.poster.includes("data:image/svg+xml") &&
+                      movieItem.poster !== "/social_credit_poster.jpg" && // handled separately if needed
+                      !movieItem.poster.endsWith("No%20Poster");
+
+    const sizeClasses = isRec ? "w-28 h-40 mt-2 text-xs" : "w-44 h-64 text-sm";
+    const borderClasses = isRec ? "border-2 border-cyan-900 rounded-lg" : "border-4 border-cyan-900 rounded-xl";
+    
+    if (hasPoster) {
+      return (
+        <img
+          src={movieItem.poster}
+          alt={movieItem.title}
+          className={`${sizeClasses} object-cover shadow-lg ${borderClasses}`}
+          onError={(e) => {
+            e.target.style.display = "none";
+            e.target.nextSibling.style.display = "flex";
+          }}
+        />
+      );
+    }
+    
+    // Premium custom gradient poster fallback with title and year
+    return (
+      <div 
+        className={`${sizeClasses} ${borderClasses} bg-gradient-to-br from-slate-950 via-cyan-950 to-blue-950 shadow-lg flex flex-col items-center justify-between p-3 text-center border-cyan-800/40 relative overflow-hidden group`}
+      >
+        <div className="absolute -inset-10 bg-gradient-to-tr from-cyan-500/5 via-transparent to-blue-500/5 rounded-full blur-2xl group-hover:scale-110 transition-transform duration-500" />
+        <div className={`text-cyan-500/40 ${isRec ? 'text-lg mt-1' : 'text-3xl mt-3'} font-bold select-none`}>
+          🎬
+        </div>
+        <div className="z-10 w-full flex flex-col justify-center px-1">
+          <span className={`font-bold text-cyan-100/90 leading-tight tracking-wide ${isRec ? 'text-[10px] line-clamp-3' : 'text-sm line-clamp-4'}`}>
+            {movieItem ? movieItem.title : "Unknown"}
+          </span>
+          {(movieItem && movieItem.year) && (
+            <span className={`text-cyan-400/70 font-light mt-1 ${isRec ? 'text-[9px]' : 'text-[11px]'}`}>
+              {movieItem.year}
+            </span>
+          )}
+        </div>
+        <div className={`w-12 h-1 bg-cyan-500/20 rounded ${isRec ? 'mb-1' : 'mb-2'}`} />
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col items-center py-8 px-2">
       <div className="w-full max-w-4xl bg-slate-800/90 shadow-2xl rounded-3xl p-8 backdrop-blur-2xl mt-4 text-white">
@@ -92,12 +140,7 @@ export default function MovieRecommender() {
         {/* Main Movie Card */}
         {movie && (
           <div className="w-full flex flex-col md:flex-row gap-8 mb-12 items-center bg-slate-900/80 rounded-2xl shadow-lg border border-cyan-900 p-5">
-            <img
-              src={movie.poster || fallbackPoster}
-              alt={movie.title}
-              className="w-44 h-64 object-cover rounded-xl shadow-lg border-4 border-cyan-900"
-              onError={(e) => (e.target.src = fallbackPoster)}
-            />
+            {renderPoster(movie, false)}
             <div className="flex-1">
               <h2 className="text-3xl font-bold mb-2 flex items-center gap-3">
                 {movie.title}
@@ -143,12 +186,7 @@ export default function MovieRecommender() {
                   title="Click to search this movie"
                 >
                   <div className="relative w-full flex flex-col items-center">
-                    <img
-                      src={rec.poster || fallbackPoster}
-                      alt={rec.title}
-                      className="w-28 h-40 object-cover rounded-lg mt-2 group-hover:opacity-80 border-2 border-cyan-900"
-                      onError={(e) => (e.target.src = fallbackPoster)}
-                    />
+                    {renderPoster(rec, true)}
                     <div className="absolute bottom-0 w-full bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 flex flex-col justify-end text-cyan-100 p-2 transition-all duration-200 text-xs">
                       {splitGenres(rec.genres).slice(0, 2).map((g, i) => (
                         <span key={g + i} className="bg-cyan-700/80 rounded px-1">{g}</span>

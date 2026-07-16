@@ -7,7 +7,7 @@
 # Ignore artifacts folder contents, but keep the folder
 ml_model/artifacts/*
 !ml_model/artifacts/.gitkeep
-!ml_model/artifacts/movies_preprocessed.pkl
+!ml_model/artifacts/movies.db.xz
 
 # Ignore Python cache
 __pycache__/

@@ -21,3 +21,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Local databases
+movie_recommender_backend/ml_model/artifacts/movies.db
+
